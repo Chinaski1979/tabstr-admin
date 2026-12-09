@@ -51,7 +51,7 @@ beforeEach(() => {
 
 describe("DeleteOrganizationButton", () => {
   it("is disabled with the reason as tooltip when capability is disabled", () => {
-    const reason = "Missing VITE_SHARED_PROJECT_2_SERVICE_KEY for this project";
+    const reason = "Missing SHARED_PROJECT_2_SERVICE_KEY for this project";
     mockUseOrgDeleteCapability.mockReturnValue({
       capability: { enabled: false, reason, liveProbe: "skipped" },
       isLoading: false,

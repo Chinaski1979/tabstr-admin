@@ -4,6 +4,7 @@ import { resolveOrgServiceKey } from '@/config/sharedSupabaseProjects';
 import { findOrgUserIdByEmail } from '@/services/provisioning/checkOrgUser';
 import { createOrgAdminClient } from '@/services/provisioning/orgAdminClient';
 import { createOrgAuthUser, insertOrgMembership } from '@/services/provisioning/orgUserOperations';
+import { sharedProjectKeysService } from '@/services/sharedProjectKeys/sharedProjectKeysService';
 import type {
   CreateOrgUserInput,
   CreateOrgUserResult,
@@ -39,6 +40,7 @@ function mapMember(membership: MembershipRow, profile: ProfileRow | undefined): 
 }
 
 async function getOrgDbClient(organization: OrganizationRegistry) {
+  await sharedProjectKeysService.ensureLoaded();
   const serviceKey = resolveOrgServiceKey(organization.supabaseUrl);
   return createOrgAdminClient(organization.supabaseUrl, serviceKey);
 }

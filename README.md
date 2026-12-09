@@ -207,8 +207,9 @@ See the [Organization Provisioning System plan](.cursor/plans/) for complete tec
 
 ## Security notes
 
-- The client only ever holds the **anon key**. All writes are authorized by **RLS policies**
-  scoped to active admins — never the service role.
+- The browser holds the registry **anon key**. Registry reads and writes are authorized by **RLS**
+  for an active admin. Shared-project **service role** keys stay in Edge Function secrets and are
+  returned to an active admin session by `shared-project-keys`, then kept in memory for that session.
 - Deactivating an organization sets `organization_registry.is_active = false`; the POS filters
   on this flag, so the org can no longer connect.
 - Creating an organization in this version inserts a registry row only (single-supabase model:

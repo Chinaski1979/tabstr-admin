@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { getRegistryClient } from "@/integrations/supabase/client";
-import { useAuthStore } from "@/stores/authStore";
 import { queryClient } from "@/lib/queryClient";
+import { sharedProjectKeysService } from "@/services/sharedProjectKeys/sharedProjectKeysService";
+import { useAuthStore } from "@/stores/authStore";
 
 /**
  * Bootstraps the Supabase auth session and keeps the auth store in sync.
@@ -22,7 +23,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       if (!session) {
-        // Drop any cached admin/registry data on sign-out.
+        // Drop registry data and the in-memory service role keys on sign-out.
+        sharedProjectKeysService.clear();
         queryClient.clear();
       }
     });

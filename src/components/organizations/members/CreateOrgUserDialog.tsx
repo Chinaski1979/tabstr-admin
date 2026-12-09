@@ -24,7 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { resolveOrgServiceKey } from '@/config/sharedSupabaseProjects';
+import { resolveOrgServiceKeyWhenReady } from '@/config/sharedSupabaseProjects';
 import { useCreateOrgUser, useUpdateOrgUser } from '@/hooks/useOrgUsers';
 import { checkOrgUserExistsByEmail } from '@/services/provisioning/checkOrgUser';
 import { ORG_MEMBERSHIP_ROLE_OPTIONS, type OrganizationMember, type OrganizationRegistry } from '@/types';
@@ -98,7 +98,7 @@ export function CreateOrgUserDialog({
 
       let serviceKey: string;
       try {
-        serviceKey = resolveOrgServiceKey(organization.supabaseUrl);
+        serviceKey = await resolveOrgServiceKeyWhenReady(organization.supabaseUrl);
       } catch {
         setReuseExistingUser(false);
         return;

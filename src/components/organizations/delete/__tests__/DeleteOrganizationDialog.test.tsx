@@ -91,7 +91,7 @@ function mockHooks({
   mockUseOrgDeleteCapability.mockReturnValue({
     capability: {
       enabled: capabilityEnabled,
-      reason: capabilityEnabled ? undefined : "Missing VITE_SHARED_PROJECT_2_SERVICE_KEY for this project",
+      reason: capabilityEnabled ? undefined : "Missing SHARED_PROJECT_2_SERVICE_KEY for this project",
       liveProbe: capabilityEnabled ? "ok" : "skipped",
     },
     isLoading: false,
@@ -173,7 +173,7 @@ describe("DeleteOrganizationDialog", () => {
 
     expect(
       screen.getByText(/Deletion is not available for this organization/i),
-    ).toHaveTextContent("Missing VITE_SHARED_PROJECT_2_SERVICE_KEY for this project");
+    ).toHaveTextContent("Missing SHARED_PROJECT_2_SERVICE_KEY for this project");
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Delete acme" })).not.toBeInTheDocument();
 

@@ -1,8 +1,11 @@
 import { Outlet } from "react-router";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
+import { useSharedProjectKeys } from "@/hooks/useSharedProjectKeys";
 
 export function AppShell() {
+  useSharedProjectKeys();
+
   return (
     <div className="flex min-h-screen bg-muted/30">
       <Sidebar />
