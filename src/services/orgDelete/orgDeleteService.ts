@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getRegistryClient } from "@/integrations/supabase/client";
 import { assertServiceRoleKey, createOrgAdminClient } from "@/services/provisioning/orgAdminClient";
 import { findSharedProjectByUrl } from "@/config/sharedSupabaseProjects";
+import { sharedProjectKeysService } from "@/services/sharedProjectKeys/sharedProjectKeysService";
 import {
   ORG_SCOPED_TABLES,
   PHASE2_DISABLE_STATEMENTS,
@@ -31,11 +32,10 @@ function toMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Reads a `VITE_SHARED_PROJECT_{n}_SERVICE_KEY` from the build env (never logged). */
-function readServiceKey(envVar?: string): string | undefined {
-  if (!envVar) return undefined;
-  const value = (import.meta.env as Record<string, string | undefined>)[envVar];
-  return typeof value === "string" && value.length > 0 ? value : undefined;
+/** Reads a shared-project service role key from the post-login memory cache. */
+function readServiceKey(projectId?: string): string | undefined {
+  if (!projectId) return undefined;
+  return sharedProjectKeysService.read(projectId);
 }
 
 // ---------------------------------------------------------------------------
@@ -54,8 +54,8 @@ export function checkDeleteCapability(
     return { enabled: false, reason: "This organization is not on a configured shared project" };
   }
 
-  const { id: projectId, serviceKeyEnvVar: envVar } = project;
-  const serviceKey = readServiceKey(envVar);
+  const { id: projectId, serviceKeySecret: envVar } = project;
+  const serviceKey = readServiceKey(projectId);
   if (!serviceKey) {
     return { enabled: false, reason: `Missing ${envVar} for this project`, projectId, envVar };
   }
@@ -82,10 +82,11 @@ export function checkDeleteCapability(
 export async function probeDeleteCapability(
   org: OrganizationRegistry,
 ): Promise<OrgDeleteCapabilityProbe> {
+  await sharedProjectKeysService.ensureLoaded();
   const capability = checkDeleteCapability(org);
   if (!capability.enabled) return { ...capability, liveProbe: "skipped" };
 
-  const serviceKey = readServiceKey(capability.envVar);
+  const serviceKey = readServiceKey(capability.projectId);
   if (!serviceKey) {
     return {
       ...capability,
@@ -300,11 +301,12 @@ async function collectOrgUsers(
  * registry plan. Touches no data (counts + selects only).
  */
 export async function buildDryRunPlan(org: OrganizationRegistry): Promise<DryRunPlan> {
+  await sharedProjectKeysService.ensureLoaded();
   const capability = checkDeleteCapability(org);
   if (!capability.enabled || !capability.projectId) {
     throw new Error(capability.reason ?? "Deletion is not available for this organization");
   }
-  const serviceKey = readServiceKey(capability.envVar);
+  const serviceKey = readServiceKey(capability.projectId);
   if (!serviceKey) throw new Error(`Missing ${capability.envVar} for this project`);
 
   const errors: string[] = [];
@@ -517,11 +519,12 @@ export async function executeOrgDelete(
     throw new Error("Confirmation slug does not match this organization");
   }
 
+  await sharedProjectKeysService.ensureLoaded();
   const capability = checkDeleteCapability(org);
   if (!capability.enabled || !capability.projectId) {
     throw new Error(capability.reason ?? "Deletion is not available for this organization");
   }
-  const serviceKey = readServiceKey(capability.envVar);
+  const serviceKey = readServiceKey(capability.projectId);
   if (!serviceKey) throw new Error(`Missing ${capability.envVar} for this project`);
 
   const startedAtMs = Date.now();

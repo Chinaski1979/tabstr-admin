@@ -1,0 +1,6 @@
+# Registry project Edge Functions.
+# verify_jwt stays on so the platform rejects calls that have no user JWT.
+# The function also checks public.is_active_admin() before returning secrets.
+
+[functions.shared-project-keys]
+verify_jwt = true

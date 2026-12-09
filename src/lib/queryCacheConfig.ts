@@ -15,6 +15,8 @@ export const DEFAULT_GC_TIME = 1 * HOUR;
 export const STALE_TIME = {
   /** Auth profile / role — changes very rarely within a session. */
   adminProfile: 10 * MIN,
+  /** Shared-project service keys. Refetching sends them over the network again. */
+  sharedProjectKeys: 10 * MIN,
   organizations: 1 * MIN,
   featureFlags: 1 * MIN,
   organizationFeatures: 1 * MIN,

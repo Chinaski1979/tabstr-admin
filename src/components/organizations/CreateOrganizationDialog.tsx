@@ -118,7 +118,7 @@ export function CreateOrganizationDialog() {
         return;
       }
 
-      const credentials = tryResolveProvisioningCredentials({
+      const credentials = await tryResolveProvisioningCredentials({
         runMigrations,
         sharedProjectId,
         supabaseUrl,
@@ -180,7 +180,7 @@ export function CreateOrganizationDialog() {
     };
 
     try {
-      credentials = resolveProvisioningCredentials({
+      credentials = await resolveProvisioningCredentials({
         runMigrations: values.runMigrations,
         sharedProjectId: values.sharedProjectId,
         supabaseUrl: values.supabaseUrl,

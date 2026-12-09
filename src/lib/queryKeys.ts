@@ -5,6 +5,8 @@
 export const queryKeys = {
   // Current admin (auth user → admin_users row)
   adminProfile: (userId: string) => ["adminProfile", userId] as const,
+  /** Service role keys for shared projects, loaded after an admin session. */
+  sharedProjectKeys: () => ["sharedProjectKeys"] as const,
   adminUsers: () => ["adminUsers"] as const,
 
   // Organizations (organization_registry)

@@ -16,6 +16,7 @@ vi.mock("@/services/provisioning/orgAdminClient", () => ({
 }));
 
 import { buildDryRunPlan, executeOrgDelete, probeDeleteCapability, verifyExecSql } from "../orgDeleteService";
+import { sharedProjectKeysService } from "@/services/sharedProjectKeys/sharedProjectKeysService";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { OrganizationRegistry } from "@/types";
 
@@ -140,13 +141,13 @@ function installClients(handlers: {
 }
 
 beforeEach(() => {
-  vi.stubEnv("VITE_SHARED_PROJECT_1_SERVICE_KEY", "test-service-key");
+  sharedProjectKeysService.seed({ "project-1": "test-service-key" });
   mockGetRegistryClient.mockReset();
   mockCreateOrgAdminClient.mockReset();
 });
 
 afterEach(() => {
-  vi.unstubAllEnvs();
+  sharedProjectKeysService.clear();
 });
 
 // --- Tests ------------------------------------------------------------------
@@ -532,7 +533,7 @@ describe("executeOrgDelete — phases", () => {
 
 describe("probeDeleteCapability", () => {
   it("skips the live probe when local capability is disabled", async () => {
-    vi.stubEnv("VITE_SHARED_PROJECT_1_SERVICE_KEY", "");
+    sharedProjectKeysService.seed({});
     const probe = await probeDeleteCapability(ORG);
     expect(probe.enabled).toBe(false);
     expect(probe.liveProbe).toBe("skipped");

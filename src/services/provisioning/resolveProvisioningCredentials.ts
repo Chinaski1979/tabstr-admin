@@ -1,4 +1,5 @@
 import { resolveSharedProjectCredentials } from '@/config/sharedSupabaseProjects';
+import { sharedProjectKeysService } from '@/services/sharedProjectKeys/sharedProjectKeysService';
 
 export interface ProvisioningCredentials {
   supabaseUrl: string;
@@ -14,10 +15,10 @@ export interface ProvisioningCredentialsInput {
   supabaseServiceKey?: string;
 }
 
-/** Resolves credentials or throws (for submit). */
-export function resolveProvisioningCredentials(
+/** Resolves credentials or throws (for submit). Loads shared-project keys when needed. */
+export async function resolveProvisioningCredentials(
   input: ProvisioningCredentialsInput,
-): ProvisioningCredentials {
+): Promise<ProvisioningCredentials> {
   if (input.runMigrations) {
     const supabaseUrl = input.supabaseUrl?.trim();
     const supabaseAnonKey = input.supabaseAnonKey?.trim();
@@ -32,24 +33,16 @@ export function resolveProvisioningCredentials(
     throw new Error('Select a Supabase project');
   }
 
+  await sharedProjectKeysService.ensureLoaded();
   return resolveSharedProjectCredentials(input.sharedProjectId);
 }
 
 /** Returns null when credentials are not yet complete (e.g. email check while typing). */
-export function tryResolveProvisioningCredentials(
+export async function tryResolveProvisioningCredentials(
   input: ProvisioningCredentialsInput,
-): ProvisioningCredentials | null {
+): Promise<ProvisioningCredentials | null> {
   try {
-    if (input.runMigrations) {
-      const supabaseUrl = input.supabaseUrl?.trim();
-      const supabaseAnonKey = input.supabaseAnonKey?.trim();
-      const supabaseServiceKey = input.supabaseServiceKey?.trim();
-      if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceKey) return null;
-      return { supabaseUrl, supabaseAnonKey, supabaseServiceKey };
-    }
-
-    if (!input.sharedProjectId) return null;
-    return resolveSharedProjectCredentials(input.sharedProjectId);
+    return await resolveProvisioningCredentials(input);
   } catch {
     return null;
   }
